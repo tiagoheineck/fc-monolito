@@ -28,4 +28,12 @@ describe("Add Product usecase unit test", () => {
     expect(result.purchasePrice).toBe(input.purchasePrice);
     expect(result.stock).toBe(input.stock);
   });
+
+  it("propagates persistence errors", async () => {
+    const productRepository = MockRepository();
+    productRepository.add.mockRejectedValue(new Error("Database error"));
+    await expect(new AddProductUseCase(productRepository).execute({
+      name: "Product", description: "Description", purchasePrice: 100, stock: 1,
+    })).rejects.toThrow("Database error");
+  });
 });

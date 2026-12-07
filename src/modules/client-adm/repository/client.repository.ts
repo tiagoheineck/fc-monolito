@@ -3,8 +3,11 @@ import Id from "../../@shared/domain/value-object/id.value-object";
 import Client from "../domain/client.entity";
 import ClientGateway from "../gateway/client.gateway";
 import { ClientModel } from "./client.model";
+import { Transaction } from "sequelize";
+import NotFoundError from "../../@shared/domain/not-found.error";
 
 export default class ClientRepository implements ClientGateway {
+  constructor(private readonly transaction?: Transaction) {}
 
   async add(entity: Client): Promise<void> {
 
@@ -21,15 +24,15 @@ export default class ClientRepository implements ClientGateway {
       zipcode: entity.address.zipCode,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt
-    })
+    }, { transaction: this.transaction })
   }
 
   async find(id: string): Promise<Client> {
 
-    const client = await ClientModel.findOne({ where: { id } })
+    const client = await ClientModel.findOne({ where: { id }, transaction: this.transaction })
 
     if (!client) {
-      throw new Error("Client not found")
+      throw new NotFoundError("Client not found")
     }
 
     return new Client({

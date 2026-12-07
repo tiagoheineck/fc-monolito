@@ -13,6 +13,7 @@
     "typescript": "^4.5.5"
   },
   "scripts": {
+    "start": "ts-node src/infrastructure/api/server.ts",
     "test": "npm run tsc -- --noEmit && jest",
     "tsc": "tsc"
   },

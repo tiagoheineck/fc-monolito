@@ -20,4 +20,10 @@ export default interface ProductAdmFacadeInterface {
   checkStock(
     input: CheckStockFacadeInputDto
   ): Promise<CheckStockFacadeOutputDto>;
+  find(input: { id: string }): Promise<{
+    id: string;
+    name: string;
+    purchasePrice: number;
+    stock: number;
+  }>;
 }

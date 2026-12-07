@@ -5,10 +5,14 @@ import Invoice from "../domain/invoice.entity";
 import InvoiceGateway from "../gateway/invoice.gateway";
 import { InvoiceItemModel } from "./invoice-item.model";
 import { InvoiceModel } from "./invoice.model";
+import { Transaction } from "sequelize";
+import NotFoundError from "../../@shared/domain/not-found.error";
 
 export default class InvoiceRepository implements InvoiceGateway {
+  constructor(private readonly transaction?: Transaction) {}
+
   async add(invoice: Invoice): Promise<void> {
-    await InvoiceModel.sequelize.transaction(async transaction => {
+    const save = async (transaction: Transaction) => {
       await InvoiceModel.create({
         id: invoice.id.id,
         name: invoice.name,
@@ -30,18 +34,24 @@ export default class InvoiceRepository implements InvoiceGateway {
         name: item.name,
         price: item.price,
       })), { transaction });
-    });
+    };
+    if (this.transaction) {
+      await save(this.transaction);
+    } else {
+      await InvoiceModel.sequelize.transaction(save);
+    }
   }
 
   async find(id: string): Promise<Invoice> {
-    const invoice = await InvoiceModel.findOne({ where: { id } });
+    const invoice = await InvoiceModel.findOne({ where: { id }, transaction: this.transaction });
     if (!invoice) {
-      throw new Error("Invoice not found");
+      throw new NotFoundError("Invoice not found");
     }
 
     const items = await InvoiceItemModel.findAll({
       where: { invoiceId: id },
       order: [["position", "ASC"]],
+      transaction: this.transaction,
     });
 
     return new Invoice({

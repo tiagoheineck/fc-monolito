@@ -3,8 +3,10 @@ import Transaction from "../domain/transaction";
 import transaction from "../domain/transaction";
 import PaymentGateway from "../gateway/payment.gateway";
 import TransactionModel from "./transaction.model";
+import { Transaction as SequelizeTransaction } from "sequelize";
 
 export default class TransactionRepostiory implements PaymentGateway {
+  constructor(private readonly transaction?: SequelizeTransaction) {}
   async save(input: transaction): Promise<transaction> {
     await TransactionModel.create({
       id: input.id.id,
@@ -13,7 +15,7 @@ export default class TransactionRepostiory implements PaymentGateway {
       status: input.status,
       createdAt: input.createdAt,
       updatedAt: input.updatedAt,
-    });
+    }, { transaction: this.transaction });
 
     return new Transaction({
       id: input.id,
